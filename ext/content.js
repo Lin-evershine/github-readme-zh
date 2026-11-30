@@ -1,4 +1,4 @@
-console.log('[GHZ] content v0.7.1 已注入');
+console.log('[GHZ] content v0.7.2 已注入');
 
 /**
  * 内容脚本 v0.4.0
@@ -433,7 +433,13 @@ console.log('[GHZ] content v0.7.1 已注入');
 
       const { template, slots } = extract(el, isHeading);
       if (!template) continue;
-      if (/[\u4e00-\u9fff]/.test(template)) continue;
+      // 中文占比判断：过半才认为是「已经是中文」而跳过。
+      // 中英混排的段落（如英文 README 里引用中文界面文字）仍要翻译。
+      {
+        const cjk = (template.match(/[\u4e00-\u9fff]/g) || []).length;
+        const visible = template.replace(/⟦\d+⟧/g, '').replace(/\s+/g, '').length;
+        if (visible > 0 && cjk / visible > 0.5) continue;
+      }
       const prose = template.replace(/⟦\d+⟧/g, '').trim();
       if (prose.length < 3) continue;
       if (/^[\d.,\s+~]+$/.test(prose)) { skippedNumeric++; continue; }

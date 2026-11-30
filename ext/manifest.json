@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GitHub README 中文阅读层",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "把 GitHub README 翻译成中文。代码与专有名词零污染，原文完整保留。",
   "permissions": [
     "storage",

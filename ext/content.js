@@ -1,4 +1,4 @@
-console.log('[GHZ] content v0.7.2 已注入');
+console.log('[GHZ] content v0.7.3 已注入');
 
 /**
  * 内容脚本 v0.4.0
@@ -115,9 +115,14 @@ console.log('[GHZ] content v0.7.2 已注入');
     return { open: '⟦o' + i + '⟧', close: '⟦c' + i + '⟧' };
   };
 
+  // 连续中文片段（含全角标点）：中英混排段落里，把中文整体保护起来，
+  // 模型就只能看到英文部分去翻译，避免「因为有大半中文就整段不翻」。
+  const CJK_RUN_RE = /[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]{1,}/g;
+
   const protect = (text, slots) => {
-    const withEmoji = text.replace(EMOJI_RE, (m) => pushSlot(m, slots));
-    return withEmoji.replace(TOKEN_RE, (w) => {
+    let s = text.replace(EMOJI_RE, (m) => pushSlot(m, slots));
+    s = s.replace(CJK_RUN_RE, (m) => pushSlot(m, slots));
+    return s.replace(TOKEN_RE, (w) => {
       if (!isProtectable(w)) return w;
       return pushSlot(w, slots);
     });

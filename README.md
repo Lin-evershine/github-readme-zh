@@ -64,7 +64,7 @@ Click the extension icon to cycle through three states:
 | `双` | Bilingual pairs (default) |
 | `中` | Chinese only, original hidden |
 
-**Right-click anywhere → 重新翻译本页（忽略缓存）** (Re-translate this page, ignore cache) discards current translations, calls the API again, and overwrites the cache with the new results.
+**Right-click anywhere and choose 重新翻译本页（忽略缓存）** — discards current translations, calls the API again, and overwrites the cache with the new results.
 
 If a repository ships an official Chinese README (a link to `README.zh-CN.md` or similar), a notice appears at the top and translation does **not** start automatically. You can open the official version or translate anyway.
 

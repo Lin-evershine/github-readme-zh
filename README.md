@@ -2,7 +2,7 @@
 
 A Chrome extension (Manifest V3) that translates the **README on a repository's home page** into Simplified Chinese.
 
-Translations appear under each original paragraph as a bilingual pair. The original text is kept intact. Code, identifiers, product names and device models are never translated.
+Translations appear under each original paragraph as a bilingual pair. The original text is kept intact. Code and identifiers stay in English; product names and model numbers are kept in English by the model, with pattern rules covering three common shapes.
 
 **Languages:** English ｜ [简体中文](README.zh-CN.md)
 
@@ -12,10 +12,11 @@ Translations appear under each original paragraph as a bilingual pair. The origi
 
 - Translates body text, headings, lists and table cells of the README on repository home pages
 - Shows translations as bilingual pairs; can switch to Chinese only (hides the original)
-- Protects proper nouns from translation: mixed-case (`CaptainDMA`), all-caps (`GBOX`), capitalized with digits (`Thunderbolt3`) are replaced with placeholders before the text is sent
+- Three shapes are protected by rules before sending: all-caps (`GBOX`), capital plus digits (`Thunderbolt3`), identifiers containing digits (`XC7A100T-484`). Everything else is left to the model
 - Preserves original elements: inline code, images and emoji, links (with translated text), bold formatting
 - Uses the nearest section heading as context, which resolves abbreviations and back-references
 - Caches translations: each unique paragraph is translated once
+- If the repository ships an official Chinese README, shows a notice instead of translating automatically
 
 ## What it does not do
 
@@ -73,16 +74,20 @@ If a repository ships an official Chinese README (a link to `README.zh-CN.md` or
 ```
 Extract block-level elements inside .markdown-body
   ↓
-Replace protected fragments with placeholders ⟦0⟧
+Slot out fragments the model must not touch:
+  · ⟦0⟧        code, images, model numbers
+  · ⟦o0⟧…⟦c0⟧  bold / links — markup kept, text inside still translated
   ↓
 Send to the model, with the nearest heading as context
   ↓
-Verify placeholder integrity → restore original DOM nodes
+Verify placeholders and pair order
+  · pass  → restore original DOM nodes
+  · fail  → retry once, then drop formatting and keep the text
   ↓
 Insert translation (original untouched)
 ```
 
-Placeholders keep the model from seeing what it must not translate. Code, model numbers and product names are sent as placeholders and restored as the original nodes, so text like `CaptainDMA → 船长DMA` cannot happen.
+Placeholders keep the model from seeing what it must not translate. Code, images and the three rule-matched identifier shapes are sent as placeholders and restored as the original nodes. Other proper nouns — `CaptainDMA`, `PCILeech` — are left visible to the model and depend on its judgement; see the trade-off section below.
 
 ## Design trade-off: why there are so few rules
 
@@ -117,7 +122,7 @@ Known, deliberate, or unresolved:
 
 ## Status
 
-Early (0.7.x). The core flow works; edge cases are still being handled. See Issues for known problems.
+Early (0.8.x). The core flow works; edge cases are still being handled. See Issues for known problems.
 
 ## Development
 

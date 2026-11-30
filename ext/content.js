@@ -1,4 +1,4 @@
-console.log('[GHZ] content v0.6.0 已注入');
+console.log('[GHZ] content v0.7.1 已注入');
 
 /**
  * 内容脚本 v0.4.0
@@ -102,6 +102,19 @@ console.log('[GHZ] content v0.6.0 已注入');
     return '⟦' + (slots.length - 1) + '⟧';
   };
 
+  /** 成对标签占位符：⟦o0⟧…⟦c0⟧，渲染时包回 <strong>/<a> 等 */
+  const pushTag = (node, slots) => {
+    const tag = node.tagName.toLowerCase();
+    const attrs = {};
+    if (tag === 'a') {
+      const href = node.getAttribute('href');
+      if (href) attrs.href = href;
+    }
+    const i = slots.length;
+    slots.push({ kind: 'tag', tag, attrs });
+    return { open: '⟦o' + i + '⟧', close: '⟦c' + i + '⟧' };
+  };
+
   const protect = (text, slots) => {
     const withEmoji = text.replace(EMOJI_RE, (m) => pushSlot(m, slots));
     return withEmoji.replace(TOKEN_RE, (w) => {
@@ -142,29 +155,32 @@ console.log('[GHZ] content v0.6.0 已注入');
         return;
       }
 
-      // 链接：整段保留节点，否则译文里的链接点不了
+      // 链接：用成对占位符包住，既保住 href 又让文字参与翻译
       if (tag === 'A') {
-        const t = node.textContent.trim();
         const href = node.getAttribute('href') || '';
-        // 只处理短链接文字（长文本可能包着整段，交给子节点递归）
-        if (t && t.length <= 80 && href && !href.startsWith('#')) {
-          out += pushSlot(t, slots, node.cloneNode(true));
+        const t = node.textContent.trim();
+        if (t && href && !href.startsWith('#')) {
+          const { open, close } = pushTag(node, slots);
+          out += open;
+          for (const c of node.childNodes) walk(c);
+          out += close;
           return;
         }
         for (const c of node.childNodes) walk(c);
         return;
       }
 
-      // 行内格式：保留节点，让粗体/斜体/删除线在译文里还在
-      // 例外：标题模式（如 <li><strong>问题？</strong></li>）下当普通文字，否则整个标题会被包成一个占位符
+      // 行内格式：同样用成对占位符，格式与译文兼得
+      // 标题模式下不包（否则标题会被拆成开闭标签，模型容易乱）
       if (!asHeading && (tag === 'STRONG' || tag === 'B' || tag === 'EM' || tag === 'I' || tag === 'DEL' || tag === 'S')) {
         const t = node.textContent.trim();
-        if (t && t.length <= 60) {
-          out += pushSlot(t, slots, node.cloneNode(true));
+        if (t) {
+          const { open, close } = pushTag(node, slots);
+          out += open;
+          for (const c of node.childNodes) walk(c);
+          out += close;
           return;
         }
-        for (const c of node.childNodes) walk(c);
-        return;
       }
 
       if (tag === 'BR' || tag === 'HR' || tag === 'SVG' || tag === 'MATH') { out += ' '; return; }
@@ -193,17 +209,37 @@ console.log('[GHZ] content v0.6.0 已注入');
     return res;
   };
 
-  const phIndexes = (out) => {
-    const found = new Set();
-    const re = /⟦(\d+)⟧/g;
+  // 宽松校验：格式标记（标签）允许丢失，内容占位符必须齐全
+  const corePlaceholdersOk = (out, slots) => {
+    const used = new Set();
+    const re = /⟦(?:[oc])?(\d+)⟧/g;
     let m;
-    while ((m = re.exec(out))) found.add(Number(m[1]));
-    return found;
+    while ((m = re.exec(out))) used.add(Number(m[1]));
+    for (let i = 0; i < slots.length; i++) {
+      if (slots[i].kind === 'tag') continue;   // 格式标记可以丢
+      if (!used.has(i)) return false;
+    }
+    return true;
   };
+
+  // 校验：既查「该有的都在、没有多余的」，也查成对标签的闭合顺序
   const placeholdersAlive = (out, slots) => {
-    const found = phIndexes(out);
-    for (let i = 0; i < slots.length; i++) if (!found.has(i)) return false;
-    for (const i of found) if (i >= slots.length) return false;
+    const stack = [];
+    const used = new Set();
+    const re = /⟦(o|c)?(\d+)⟧/g;
+    let m;
+    while ((m = re.exec(out))) {
+      const kind = m[1];
+      const i = Number(m[2]);
+      if (i >= slots.length) return false;
+      used.add(i);
+      if (kind === 'o') stack.push(i);
+      else if (kind === 'c') {
+        if (stack.pop() !== i) return false;   // 闭合不匹配
+      }
+    }
+    if (stack.length) return false;            // 有没闭合的标签
+    for (let i = 0; i < slots.length; i++) if (!used.has(i)) return false;
     return true;
   };
 
@@ -212,19 +248,34 @@ console.log('[GHZ] content v0.6.0 已注入');
     const span = document.createElement('span');
     span.className = 'ghz-zh';
     span.lang = 'zh-CN';
-    const re = /⟦(\d+)⟧/g;
+
+    let current = span;
+    const stack = [];
+    const re = /⟦(o|c)?(\d+)⟧/g;
     let last = 0;
     let m;
+
     while ((m = re.exec(zh))) {
-      if (m.index > last) span.appendChild(document.createTextNode(zh.slice(last, m.index)));
-      const slot = slots[Number(m[1])];
-      if (slot) {
-        if (slot.node) span.appendChild(slot.node.cloneNode(true));
-        else span.appendChild(document.createTextNode(slot.text));
+      if (m.index > last) current.appendChild(document.createTextNode(zh.slice(last, m.index)));
+
+      const kind = m[1];
+      const slot = slots[Number(m[2])];
+
+      if (kind === 'o' && slot && slot.kind === 'tag') {
+        const child = document.createElement(slot.tag);
+        for (const [k, v] of Object.entries(slot.attrs || {})) child.setAttribute(k, v);
+        current.appendChild(child);
+        stack.push(current);
+        current = child;
+      } else if (kind === 'c') {
+        current = stack.pop() || span;
+      } else if (slot) {
+        if (slot.node) current.appendChild(slot.node.cloneNode(true));
+        else if (slot.text) current.appendChild(document.createTextNode(slot.text));
       }
       last = m.index + m[0].length;
     }
-    if (last < zh.length) span.appendChild(document.createTextNode(zh.slice(last)));
+    if (last < zh.length) current.appendChild(document.createTextNode(zh.slice(last)));
     return span;
   };
 
@@ -414,7 +465,7 @@ console.log('[GHZ] content v0.6.0 已注入');
       上下文: (u.context || '(空)').slice(0, 40),
     })));
 
-    let ok = 0, hit = 0, fail = 0, phBad = 0, idx = 0;
+    let ok = 0, hit = 0, fail = 0, phBad = 0, degraded = 0, idx = 0;
     const errors = [];
 
     const worker = async () => {
@@ -424,10 +475,21 @@ console.log('[GHZ] content v0.6.0 已注入');
           let r = await translate(u.template, u.context, skipCache);
           if (!placeholdersAlive(r.text, u.slots)) {
             r = await translate(u.template, u.context, skipCache);
-            if (!placeholdersAlive(r.text, u.slots)) { phBad++; continue; }
           }
-          render(u.el, r.text, u.slots);
-          ok++;
+          if (placeholdersAlive(r.text, u.slots)) {
+            render(u.el, r.text, u.slots);
+            ok++;
+          } else {
+            // 降级：模型把成对标记弄乱了。丢掉格式标记，只要正文占位符齐全就照常渲染。
+            const stripped = r.text.replace(/⟦[oc]\d+⟧/g, '');
+            if (corePlaceholdersOk(stripped, u.slots)) {
+              render(u.el, stripped, u.slots);
+              ok++;
+              degraded++;
+            } else {
+              phBad++;
+            }
+          }
           if (r.cached) hit++;
         } catch (e) {
           fail++;
@@ -441,7 +503,7 @@ console.log('[GHZ] content v0.6.0 已注入');
     const sec = ((performance.now() - t0) / 1000).toFixed(1);
 
     console.log(
-      `[GHZ] 完成：${ok} 成功（其中 ${hit} 段命中缓存）/ ${fail} 失败 / ${phBad} 占位符未过，${sec}s`,
+      `[GHZ] 完成：${ok} 成功（其中 ${hit} 段命中缓存，${degraded} 段降级为无格式）/ ${fail} 失败 / ${phBad} 占位符未过，${sec}s`,
       'color:#0a7;font-weight:bold'
     );
     if (errors.length) console.log('[GHZ] 错误示例：', errors);

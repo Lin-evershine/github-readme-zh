@@ -13,7 +13,7 @@ Translations appear under each original paragraph as a bilingual pair. The origi
 - Translates body text, headings, lists and table cells of the README on repository home pages
 - Shows translations as bilingual pairs; can switch to Chinese only (hides the original)
 - Protects proper nouns from translation: mixed-case (`CaptainDMA`), all-caps (`GBOX`), capitalized with digits (`Thunderbolt3`) are replaced with placeholders before the text is sent
-- Preserves original elements: inline code, images and emoji, links (link text stays English), bold formatting
+- Preserves original elements: inline code, images and emoji, links (with translated text), bold formatting
 - Uses the nearest section heading as context, which resolves abbreviations and back-references
 - Caches translations: each unique paragraph is translated once
 
@@ -91,7 +91,7 @@ Known, deliberate, or unresolved:
 - **Requires an API key; usage costs money.** A medium README is 30–80 segments, roughly a fraction of a cent per first translation at DeepSeek pricing. Cached pages cost nothing.
 - **Repository home pages only.** Issues, pull requests, wikis and file pages are not supported.
 - **First translation is slow.** A 400-segment README takes about 2 minutes at concurrency 3; cached pages load in about a second.
-- **Link text stays English.** Whole `<a>` elements are kept as placeholders so links remain clickable.
+- **Formatting may occasionally be dropped.** Bold text and link text are translated through paired markers. If the model breaks a pair, that paragraph falls back to plain text — content still translated, formatting lost.
 - **Inline code stays English.** This is by design.
 - **Chinese in table cells makes tables taller.** Compact cell styles help but do not eliminate this.
 - **Translation quality depends on the model.** The default model is acceptable for technical writing; long sentences can read stiffly.
@@ -106,7 +106,7 @@ Known, deliberate, or unresolved:
 
 ## Status
 
-Early (0.6.x). The core flow works; edge cases are still being handled. See Issues for known problems.
+Early (0.7.x). The core flow works; edge cases are still being handled. See Issues for known problems.
 
 ## Development
 

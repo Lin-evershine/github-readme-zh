@@ -1,4 +1,4 @@
-console.log('[GHZ] content v0.7.4 已注入');
+console.log('[GHZ] content v0.8.0 已注入');
 
 /**
  * 内容脚本 v0.4.0
@@ -80,20 +80,26 @@ console.log('[GHZ] content v0.7.4 已注入');
   }
 
   // ─────────── 占位符 ───────────
+  /**
+   * 只保护「几乎不可能误伤」的形态，其余交给模型的语义判断。
+   *
+   * 保留：
+   *   GBOX / USB / FPGA        全大写缩写
+   *   Thunderbolt3 / NeTV2     大写开头 + 数字
+   *   XC7A100T-484             含数字的复合词（型号）
+   *
+   * 交给模型（不再规则保护）：
+   *   CaptainDMA / PCILeech    大小写混排 —— 实测模型能保住，且保护后语序会变僵
+   *   Right-click              普通连字符词 —— 保护会误伤
+   */
   const isProtectable = (w) => {
     if (w.length < 2) return false;
     const upper = (w.match(/[A-Z]/g) || []).length;
     const lower = (w.match(/[a-z]/g) || []).length;
     if (upper === 0) return false;
-    if (lower === 0 && upper >= 2) return true;
-    if (upper >= 2) return true;
-    if (/^[A-Z][A-Za-z]*\d/.test(w)) return true;
-    // 带连字符/斜杠的复合词：只有「含数字」或「整体全大写」才当型号保护，
-    // 否则会把 Right-click、fast-forward 这类普通词误判成专有名词
-    if (/^[A-Za-z0-9][A-Za-z0-9-]*[-/][A-Za-z0-9-]+$/.test(w)) {
-      if (/\d/.test(w)) return true;
-      if (/^[A-Z0-9\-/]+$/.test(w)) return true;
-    }
+    if (lower === 0 && upper >= 2) return true;          // GBOX / USB
+    if (/^[A-Z][A-Za-z]*\d/.test(w)) return true;         // Thunderbolt3
+    if (/\d/.test(w) && /^[A-Za-z0-9][A-Za-z0-9-_/.-]*$/.test(w)) return true; // XC7A100T-484
     return false;
   };
 

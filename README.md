@@ -1,126 +1,127 @@
-# GitHub README 中文阅读层
+# GitHub README Chinese Reader
 
-一个 Chrome 扩展（Manifest V3），把 GitHub **仓库首页** 的 README 正文翻译成中文。
+A Chrome extension (Manifest V3) that translates the **README on a repository's home page** into Simplified Chinese.
 
-译文以双语对照形式附在原文下方，原文完整保留。代码、标识符、产品名、设备型号等不会被翻译。
+Translations appear under each original paragraph as a bilingual pair. The original text is kept intact. Code, identifiers, product names and device models are never translated.
+
+**Languages:** English ｜ [简体中文](README.zh-CN.md)
 
 ---
 
-## 它做什么
+## What it does
 
-- 翻译仓库首页 README 的正文段落、标题、列表、表格单元格
-- 双语对照显示，可切换为「仅译文」（隐藏原文）
-- 识别并保护专有名词：大小写混排（`CaptainDMA`）、全大写（`GBOX`）、大写加数字（`Thunderbolt3`）等一律不送翻
-- 保留原始元素：行内代码、图片与 emoji 图标、链接（链接文字保持英文）、粗体格式
-- 把最近的章节标题作为上下文送给模型，用于消解缩写和指代
-- 缓存译文：同一段原文只翻译一次
-- 仓库本身提供 `README.zh-CN.md` 等官方中文版时，不自动翻译，先给出提示，由用户决定
+- Translates body text, headings, lists and table cells of the README on repository home pages
+- Shows translations as bilingual pairs; can switch to Chinese only (hides the original)
+- Protects proper nouns from translation: mixed-case (`CaptainDMA`), all-caps (`GBOX`), capitalized with digits (`Thunderbolt3`) are replaced with placeholders before the text is sent
+- Preserves original elements: inline code, images and emoji, links (link text stays English), bold formatting
+- Uses the nearest section heading as context, which resolves abbreviations and back-references
+- Caches translations: each unique paragraph is translated once
 
-## 它不做什么
+## What it does not do
 
-明确划出的边界，避免误解：
+Explicit boundaries:
 
-- **不翻译界面**（菜单、按钮、侧边栏）。这部分可以交给 [github-chinese](https://github.com/setube/github-chinese) 之类的插件，两者不冲突
-- **不翻译** issue、Pull Request、wiki、代码文件页、commit message
-- **不修改仓库**，也不改变页面路由
-- **不上传**任何页面内容到作者服务器（本项目没有服务器）
+- **Does not translate the interface** (menus, buttons, sidebars). Use something like [github-chinese](https://github.com/setube/github-chinese) for that; the two do not conflict
+- **Does not translate** issues, pull requests, wikis, code file pages, or commit messages
+- **Does not modify repositories** or change page routing
+- **Does not upload** page content to the author's servers (this project has no servers)
 
-## 安装
+## Install
 
-需要 Chrome 或 Edge（Chromium 110+）。
+Requires Chrome or Edge (Chromium 110+).
 
-1. 下载本仓库，或从 Releases 下载 zip 并解压
-2. 打开 `chrome://extensions`
-3. 打开右上角「开发者模式」
-4. 点「加载已解压的扩展程序」，选择 `ext/` 目录
-5. 首次安装会自动打开设置页
+1. Download this repository, or grab the zip from Releases and extract it
+2. Open `chrome://extensions`
+3. Enable **Developer mode** (top right)
+4. Click **Load unpacked** and select the `ext/` directory
+5. The options page opens automatically on first install
 
-## 配置
+## Configure
 
-扩展需要一个兼容 OpenAI 的翻译接口。设置页内置三种：
+The extension needs an OpenAI-compatible translation endpoint. Three are built in:
 
-| 服务商 | 接口地址 |
+| Provider | Base URL |
 |---|---|
 | DeepSeek | `https://api.deepseek.com` |
 | OpenAI | `https://api.openai.com/v1` |
 | Kimi / Moonshot | `https://api.moonshot.cn/v1` |
 
-也可以填任意 OpenAI 兼容地址（保存时会请求该域名的访问权限）。
+Any OpenAI-compatible endpoint works too (you will be asked to grant access to that domain when saving).
 
-填入 API Key 后点「保存」，再点「测试连接」确认可用。
+Enter an API key, click **Save**, then **Test connection**.
 
-**Key 只存在本机浏览器的 `chrome.storage.local` 里**，只会发送到你自己填写的接口地址。
+**The key is stored locally in `chrome.storage.local`** and is sent only to the endpoint you configure.
 
-## 使用
+## Usage
 
-打开任意仓库首页，等待约 1 秒后开始自动翻译。页面会自上而下陆续出现中文。
+Open any repository home page. After about a second, translation starts and Chinese appears top-to-bottom.
 
-点扩展图标可切换三种状态：
+Click the extension icon to cycle through three states:
 
-| 图标角标 | 状态 |
+| Badge | State |
 |---|---|
-| `OFF` | 关闭，不翻译 |
-| `双` | 双语对照（默认） |
-| `中` | 仅译文，原文隐藏 |
+| `OFF` | Disabled |
+| `双` | Bilingual pairs (default) |
+| `中` | Chinese only, original hidden |
 
-在页面上**右键 → 重新翻译本页（忽略缓存）**，可以丢弃当前译文并强制重新调用接口，新结果会覆盖缓存。
+**Right-click anywhere → 重新翻译本页（忽略缓存）** (Re-translate this page, ignore cache) discards current translations, calls the API again, and overwrites the cache with the new results.
 
-如果仓库提供了官方中文版自述文件（README 里有指向 `README.zh-CN.md` 之类的链接），页面顶部会出现提示条，默认**不自动翻译**，可以选择查看官方版或仍然机器翻译。
+If a repository ships an official Chinese README (a link to `README.zh-CN.md` or similar), a notice appears at the top and translation does **not** start automatically. You can open the official version or translate anyway.
 
-## 工作原理
-
-```
-提取 .markdown-body 内的块级元素
-  ↓
-按规则识别需要保护的片段 → 替换为占位符 ⟦0⟧
-  ↓
-带上最近章节标题作为上下文，发送给模型
-  ↓
-校验占位符完整性 → 还原为原始 DOM 节点
-  ↓
-插入译文（原文不变）
-```
-
-占位符的作用是让模型看不见不该翻译的内容。代码、型号、产品名一律以占位符形式送出，还原时插回原始节点，因此不会出现「`CaptainDMA` 被翻成 `船长DMA`」这类问题。
-
-## 限制
-
-以下都是已知的、有意为之或尚未解决的限制：
-
-- **需要 API Key，会产生费用**。一个中等长度的 README 约 30–80 段，每次首次翻译约几分钱（按 DeepSeek 价格估算）。之后命中缓存不再计费。
-- **只支持仓库首页**。issue、PR、wiki、文件页均不生效。
-- **首次翻译较慢**。400 段的 README 约需 2 分钟（并发 3）；命中缓存后约 1 秒。
-- **链接文字保持英文**。为保证链接可点击，`<a>` 元素整体作为占位符保留，其文字不参与翻译。
-- **行内代码保持英文**。这是设计目标，不是缺陷。
-- **表格中的中文会让表格变高**。已对单元格译文使用紧凑样式，但无法完全避免。
-- **翻译质量取决于所选模型**。默认模型在技术文档上表现尚可，但长句可能生硬。
-- **GitHub 改版可能导致失效**。页面结构变化时，提取逻辑需要更新。
-
-## 隐私
-
-- 页面内容只发送到你配置的翻译接口，不经过本项目作者
-- 译文缓存在本机 `chrome.storage.local`
-- 不收集任何统计数据
-- 卸载扩展会一并清除配置与缓存
-
-## 项目状态
-
-早期版本（0.6.x）。核心流程可用，边界情况仍在处理。已知问题见 Issues。
-
-## 开发
+## How it works
 
 ```
-ext/            扩展源码（直接加载这个目录）
+Extract block-level elements inside .markdown-body
+  ↓
+Replace protected fragments with placeholders ⟦0⟧
+  ↓
+Send to the model, with the nearest heading as context
+  ↓
+Verify placeholder integrity → restore original DOM nodes
+  ↓
+Insert translation (original untouched)
+```
+
+Placeholders keep the model from seeing what it must not translate. Code, model numbers and product names are sent as placeholders and restored as the original nodes, so text like `CaptainDMA → 船长DMA` cannot happen.
+
+## Limitations
+
+Known, deliberate, or unresolved:
+
+- **Requires an API key; usage costs money.** A medium README is 30–80 segments, roughly a fraction of a cent per first translation at DeepSeek pricing. Cached pages cost nothing.
+- **Repository home pages only.** Issues, pull requests, wikis and file pages are not supported.
+- **First translation is slow.** A 400-segment README takes about 2 minutes at concurrency 3; cached pages load in about a second.
+- **Link text stays English.** Whole `<a>` elements are kept as placeholders so links remain clickable.
+- **Inline code stays English.** This is by design.
+- **Chinese in table cells makes tables taller.** Compact cell styles help but do not eliminate this.
+- **Translation quality depends on the model.** The default model is acceptable for technical writing; long sentences can read stiffly.
+- **GitHub redesigns may break extraction.** The selectors will need updating when the page structure changes.
+
+## Privacy
+
+- Page content goes only to the translation endpoint you configure; it never touches the author's infrastructure
+- Translations are cached in your local `chrome.storage.local`
+- No analytics or telemetry
+- Uninstalling the extension clears configuration and cache
+
+## Status
+
+Early (0.6.x). The core flow works; edge cases are still being handled. See Issues for known problems.
+
+## Development
+
+```
+ext/            Extension source (load this directory directly)
   manifest.json
-  content.js    提取、占位符、渲染
-  background.js 接口调用、缓存、开关、右键菜单
-  options.html  设置页
+  content.js    Extraction, placeholders, rendering
+  background.js API calls, cache, toggle, context menu
+  options.html  Settings page
   options.js
 
-docs/           设计与调研文档（非必需阅读）
-proto/          调研期的实验脚本，保留作为过程记录
+docs/           Design and research notes (optional reading)
+proto/          Experiment scripts kept as a record of how decisions were made
 ```
 
-## 许可
+## License
 
 MIT

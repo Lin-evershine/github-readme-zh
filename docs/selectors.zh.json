@@ -1,0 +1,238 @@
+{
+  "$comment": "页面选择器配置。status=unverified 的条目必须在 M0 阶段用真实页面实测后改为 verified。fallback 数组按顺序尝试，任一命中即用；全部未命中则上报 unknown_dom 并静默跳过。",
+  "version": "0.1.0",
+  "status": "draft",
+  "updatedAt": "2026-11-30",
+  "turbo": {
+    "events": [
+      "turbo:load",
+      "turbo:render",
+      "pjax:end"
+    ],
+    "status": "unverified",
+    "fallback": "MutationObserver on <main> + popstate"
+  },
+  "pages": {
+    "repo-readme": {
+      "urlPattern": "^/\\{owner\\}/\\{repo\\}/?$",
+      "status": "unverified",
+      "containers": [
+        "#readme article.markdown-body",
+        "article.markdown-body",
+        ".readme-box article.markdown-body"
+      ],
+      "source": {
+        "type": "api",
+        "endpoint": "GET /repos/{owner}/{repo}/readme",
+        "accept": "application/vnd.github.raw"
+      },
+      "notes": "需确认？plain=1、语言切换器、以及 md 多语言 README 的当前显示判定"
+    },
+    "repo-file-markdown": {
+      "urlPattern": "^/\\{owner\\}/\\{repo\\}/blob/\\{ref\\}/.+\\\\.(md|markdown)$",
+      "status": "unverified",
+      "containers": [
+        "article.markdown-body",
+        ".markdown-body"
+      ],
+      "source": {
+        "type": "api",
+        "endpoint": "GET /repos/{owner}/{repo}/contents/{path}?ref={ref}"
+      },
+      "notes": "注意 .blob-code 容器必须整体跳过"
+    },
+    "issue-body": {
+      "urlPattern": "^/\\{owner\\}/\\{repo\\}/issues/\\\\d+$",
+      "status": "unverified",
+      "containers": [
+        "[data-testid=\"issue-body\"]",
+        ".comment-body",
+        ".markdown-body"
+      ],
+      "source": {
+        "type": "api",
+        "endpoint": "GET /repos/{owner}/{repo}/issues/{n}"
+      },
+      "embeddedData": "script[data-target=\"react-app.embeddedData\"]",
+      "notes": "GitHub 正在迁移到 React issue-viewer，选择器最不稳定的一处"
+    },
+    "issue-title": {
+      "status": "unverified",
+      "containers": [
+        "[data-testid=\"issue-title\"]",
+        ".js-issue-title",
+        "h1 bdi"
+      ],
+      "source": {
+        "type": "api",
+        "endpoint": "same as issue-body"
+      }
+    },
+    "issue-comments": {
+      "status": "unverified",
+      "containers": [
+        ".timeline-comment .comment-body",
+        "[data-testid=\"issue-viewer-comment\"] .markdown-body"
+      ],
+      "source": {
+        "type": "api",
+        "endpoint": "GET /repos/{owner}/{repo}/issues/{n}/comments?per_page=100"
+      },
+      "notes": "滚动分页；监听 DOM 插入后增量翻译"
+    },
+    "pr-description": {
+      "status": "unverified",
+      "containers": [
+        ".comment-body",
+        "[data-testid=\"issue-body\"]"
+      ],
+      "source": {
+        "type": "api",
+        "endpoint": "GET /repos/{owner}/{repo}/pulls/{n}"
+      }
+    },
+    "pr-review-comment": {
+      "status": "unverified",
+      "containers": [
+        "[data-testid=\"review-comment\"] .markdown-body",
+        ".review-comment .comment-body"
+      ],
+      "source": {
+        "type": "api",
+        "endpoint": "GET /repos/{owner}/{repo}/pulls/{n}/comments"
+      },
+      "notes": "行内评论与 diff 视图相邻，必须确保不误伤 diff-table"
+    },
+    "release-body": {
+      "status": "unverified",
+      "containers": [
+        ".release-body",
+        "[data-testid=\"release-body\"]",
+        ".markdown-body"
+      ],
+      "source": {
+        "type": "api",
+        "endpoint": "GET /repos/{owner}/{repo}/releases"
+      }
+    },
+    "commit-message": {
+      "status": "unverified",
+      "containers": [
+        ".commit-title",
+        ".commit-desc",
+        "[data-testid=\"commit-message\"]"
+      ],
+      "source": {
+        "type": "api",
+        "endpoint": "GET /repos/{owner}/{repo}/commits/{sha}"
+      },
+      "optional": true,
+      "guard": {
+        "preserveConventionalPrefix": true,
+        "preserveTrailerLines": [
+          "Signed-off-by:",
+          "Co-authored-by:",
+          "Reviewed-by:",
+          "Refs:",
+          "Closes:"
+        ]
+      }
+    },
+    "discussion": {
+      "status": "unverified",
+      "containers": [
+        "[data-testid=\"discussion\"] .markdown-body"
+      ],
+      "source": {
+        "type": "graphql"
+      },
+      "priority": "P2"
+    }
+  },
+  "neverTouch": {
+    "containers": [
+      "pre",
+      "code",
+      "kbd",
+      "samp",
+      "textarea",
+      "script",
+      "style",
+      "svg",
+      "math",
+      "[data-ghz-skip]",
+      ".blob-code",
+      ".diff-table",
+      ".file-diff",
+      "[data-testid=\"blob-content\"]",
+      ".CodeMirror",
+      ".monaco-editor",
+      ".react-code-lines",
+      "[contenteditable]"
+    ],
+    "attributesNever": [
+      "href",
+      "src",
+      "srcset",
+      "datetime",
+      "action",
+      "data-*"
+    ],
+    "selectorsRequiringSkipInside": [
+      "a.user-mention",
+      "a.author",
+      "a.commit-link",
+      "a.issue-link",
+      "a[href^=\"mailto:\"]",
+      "time-ago",
+      "time-until"
+    ]
+  },
+  "a11yTargets": {
+    "attributesToTranslate": [
+      "aria-label",
+      "aria-description",
+      "title",
+      "placeholder",
+      "alt"
+    ],
+    "langOnTranslated": "zh-CN",
+    "langOnOriginal": "en"
+  },
+  "privateDetection": {
+    "order": [
+      "script[data-target=\"react-app.embeddedData\"] → repo.isPrivate",
+      "meta[name=\"octolytics-dimension-repository_public\"][content=\"false\"]",
+      "[data-testid=\"private-label\"]",
+      ".octicon-lock",
+      "hostname !== github.com → unknown"
+    ],
+    "onUnknown": "treat-as-private"
+  },
+  "uiRegions": {
+    "status": "verified-on-real-page-2026-11-30",
+    "strategy": "用 aria-label 定位，不用随机 class（prc-* 是哈希，会变）",
+    "positive": [
+      "header[aria-label=\"Global navigation menu\"]",
+      "nav[aria-label=\"Repository\"]",
+      "nav[aria-label=\"Repository files\"]",
+      "nav[aria-label=\"Breadcrumbs\"]",
+      "footer"
+    ],
+    "denyByAriaLabel": [
+      {
+        "pattern": ",\\s*\\((Directory|File|Submodule|Symlink)\\)$",
+        "reason": "文件名/目录名；实测页面上有 22 个 Directory + 2 个 File 标记"
+      },
+      {
+        "pattern": "^commits? by ",
+        "reason": "提交者姓名"
+      },
+      {
+        "pattern": "^Commit [0-9a-f]{7,}",
+        "reason": "commit hash"
+      }
+    ],
+    "note": "footer 在 pcileech 页面未出现（可能未登录布局），保留选择器无副作用"
+  }
+}

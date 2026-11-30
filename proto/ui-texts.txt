@@ -1,0 +1,117 @@
+(
+(18)
+(6)
+)
++ 17 releases
+1
+1.9k
+11.5%
+128 Commits
+18
+3
+32.1%
+403
+52
+56.4%
+6
+About
+Actions
+Activity
+Add file
+Agents
+All issues
+All pull requests
+All repositories
+Ask Copilot about this repository
+Branch
+CaptainDMA
+CaptainDMA M2 100T
+Chat with Copilot
+Code
+Contributors
+Create new...
+Dismiss banner
+Edit file
+Enable 2FA
+EnigmaX1
+FPGA modules used together with the PCILeech Direct Memory Access (DMA) Attack Software
+Folders and files
+Fork
+Forks
+GBOX
+GitHub users are
+Go to file
+History
+Homepage
+Insights
+Issues
+Languages
+Last commit date
+Last commit message
+Latest
+Latest commit
+More
+Name
+NeTV2
+No packages published
+Open commit details
+Open menu
+Open more actions menu
+Open user navigation menu
+PCIeSquirrel
+Packages
+Projects
+Public
+Pull requests
+README
+Readme
+Releases
+Report repository
+Repository files navigation
+Repository navigation
+Resources
+ScreamerM2
+Security and quality
+See your forks of this repository
+Star
+Star lists
+Star ufrisk/pcileech-fpga
+Stars
+Switch repository
+SystemVerilog
+Tags
+Tcl
+Two-factor authentication requirement
+Type
+Update
+Update readme.md
+Update: CaptainDMA
+Verilog
+Version 4.15
+View all files
+Watch
+Watchers
+Wiki
+You have no unread notifications
+ZDMA
+ac701_ft601
+acorn_ft2232h
+fc3dbbe
+forks
+g then d
+g then n
+items
+master
+now required
+option shift r
+pciescreamer
+pcileech-fpga
+readme.md
+sp605_ft601
+stars
+to search
+ufrisk
+ufrisk/pcileech-fpga: FPGA modules used together with the PCILeech Direct Memory Access (DMA) Attack Software
+update
+watching
+·

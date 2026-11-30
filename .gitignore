@@ -1,0 +1,11 @@
+# 本机实测样本（体积大，且含页面快照，不进版本库）
+/*.html
+/*_files/
+/*.webarchive
+/proto/samples/
+
+# 打包产物
+*.zip
+
+# 系统
+.DS_Store

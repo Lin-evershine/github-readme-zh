@@ -1,4 +1,4 @@
-console.log('[GHZ] content v0.7.3 已注入');
+console.log('[GHZ] content v0.7.4 已注入');
 
 /**
  * 内容脚本 v0.4.0
@@ -88,7 +88,12 @@ console.log('[GHZ] content v0.7.3 已注入');
     if (lower === 0 && upper >= 2) return true;
     if (upper >= 2) return true;
     if (/^[A-Z][A-Za-z]*\d/.test(w)) return true;
-    if (/^[A-Z][A-Za-z0-9]*[-/][A-Za-z0-9-]+$/.test(w)) return true;
+    // 带连字符/斜杠的复合词：只有「含数字」或「整体全大写」才当型号保护，
+    // 否则会把 Right-click、fast-forward 这类普通词误判成专有名词
+    if (/^[A-Za-z0-9][A-Za-z0-9-]*[-/][A-Za-z0-9-]+$/.test(w)) {
+      if (/\d/.test(w)) return true;
+      if (/^[A-Z0-9\-/]+$/.test(w)) return true;
+    }
     return false;
   };
 

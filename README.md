@@ -29,13 +29,21 @@ Explicit boundaries:
 
 ## Install
 
-Requires Chrome or Edge (Chromium 110+).
+Requires a Chromium-based browser (Chrome, Edge, Brave, Arc — version 110 or later).
 
-1. Download this repository, or grab the zip from Releases and extract it
-2. Open `chrome://extensions`
-3. Enable **Developer mode** (top right)
-4. Click **Load unpacked** and select the `ext/` directory
+### Option 1: Edge Add-ons store
+
+> Currently under review. Once published, this section will link to the store listing.
+
+### Option 2: Load manually
+
+1. Download the zip from [Releases](../../releases) and extract it
+2. Open `edge://extensions` (or `chrome://extensions`)
+3. Enable **Developer mode**
+4. Click **Load unpacked** and select the extracted folder
 5. The options page opens automatically on first install
+
+> There is no Chrome Web Store listing. The Chrome Web Store charges a one-time $5 developer fee that requires an international credit card, which the author does not have. The same package works in Chrome when loaded manually.
 
 ## Configure
 

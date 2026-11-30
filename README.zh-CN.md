@@ -29,13 +29,22 @@
 
 ## 安装
 
-需要 Chrome 或 Edge（Chromium 110+）。
+需要 Chromium 内核浏览器（Chrome、Edge、Brave、Arc 等，版本 110+）。
 
-1. 下载本仓库，或从 Releases 下载 zip 并解压
-2. 打开 `chrome://extensions`
-3. 打开右上角「开发者模式」
-4. 点「加载已解压的扩展程序」，选择 `ext/` 目录
+### 方式一：Edge 加载项商店
+
+> 正在审核。上架后这里会替换为商店链接。
+
+### 方式二：手动加载
+
+1. 从 [Releases](../../releases) 下载 zip 并解压
+2. 打开 `edge://extensions`（Chrome 则是 `chrome://extensions`）
+3. 打开「开发人员模式」
+4. 点「加载解压缩的扩展」，选择解压后的文件夹
 5. 首次安装会自动打开设置页
+
+> 本项目没有上架 Chrome Web Store。该商店需要一次性 $5 开发者费用，且仅支持国际信用卡。
+> 同一份安装包在 Chrome 中手动加载同样可用。
 
 ## 配置
 

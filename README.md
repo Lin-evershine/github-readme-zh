@@ -84,6 +84,17 @@ Insert translation (original untouched)
 
 Placeholders keep the model from seeing what it must not translate. Code, model numbers and product names are sent as placeholders and restored as the original nodes, so text like `CaptainDMA → 船长DMA` cannot happen.
 
+## Design trade-off: why there are so few rules
+
+Protecting proper nouns with pattern rules is easy to get wrong. Every rule introduced so far produced false positives somewhere:
+
+- `Right-click` was treated as a model number and left untranslated
+- `CaptainDMA` protected correctly, but the placeholder it produced prevented the model from reordering the sentence
+
+After testing, only three forms are still matched by rules — all-caps (`GBOX`), capital plus digits (`Thunderbolt3`), and identifiers containing digits (`XC7A100T-484`). Everything else is left to the model's judgement, with the model told which categories to keep in English.
+
+**The cost:** on a weaker or cheaper model, proper nouns may be translated incorrectly, and there is no rule-based fallback. If you switch models, verify against a page like `ufrisk/pcileech-fpga` first.
+
 ## Limitations
 
 Known, deliberate, or unresolved:

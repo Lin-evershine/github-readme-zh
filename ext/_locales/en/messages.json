@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "GitHub README Chinese Reader",
+    "description": "Extension name shown in the store and toolbar"
+  },
+  "extDesc": {
+    "message": "Translate the README on a GitHub repository page into Simplified Chinese. Code, model numbers and product names stay untouched.",
+    "description": "Short description, max 132 characters"
+  }
+}

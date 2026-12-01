@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "GitHub README 中文阅读层",
+    "description": "扩展名称"
+  },
+  "extDesc": {
+    "message": "把 GitHub 仓库首页的 README 翻译成中文。代码、型号、产品名保持原样，双语对照显示。",
+    "description": "简短描述，不超过 132 字符"
+  }
+}
